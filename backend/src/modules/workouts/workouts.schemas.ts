@@ -67,6 +67,14 @@ export const createWorkoutSchema = z
 
 export const updateWorkoutSchema = z.object({ name: nameSchema, items: itemsSchema }).superRefine(checkUniqueOrder);
 
+/** Duplicação (007): nome e aluno de destino são opcionais; as regras finas ficam no serviço. */
+export const duplicateWorkoutSchema = z
+  .object({
+    name: nameSchema.optional(),
+    studentId: z.uuid({ error: "Aluno inválido." }).optional(),
+  })
+  .default({}); // corpo opcional: sem body, o Express 5 deixa req.body indefinido
+
 export const listWorkoutsQuerySchema = z.object({
   studentId: z.uuid({ error: "Aluno inválido." }).optional(),
   archived: z
@@ -81,4 +89,5 @@ export const workoutIdParamSchema = z.object({
 
 export type CreateWorkoutInput = z.infer<typeof createWorkoutSchema>;
 export type UpdateWorkoutInput = z.infer<typeof updateWorkoutSchema>;
+export type DuplicateWorkoutInput = z.infer<typeof duplicateWorkoutSchema>;
 export type WorkoutItemInput = Item;
