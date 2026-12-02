@@ -45,6 +45,7 @@ Estas regras são a fonte única. As specs referenciam pelo código (RN-xx).
 | RN-16 | Volume da sessão = soma de (carga × repetições) das séries. Volume por exercício, idem. |
 | RN-17 | Frequência semanal = quantidade de sessões finalizadas por semana (semana começa na segunda), últimas 8 semanas. |
 | RN-18 | O personal só acessa dados de alunos atualmente vinculados a ele. Acesso a outros recursos retorna 403 (ou 404 quando a existência não deve ser revelada). |
+| RN-19 | Duplicar um treino cria um treino novo e ativo com os mesmos itens, de autoria de quem duplicou. O personal pode escolher outro aluno vinculado como destino. Sessões e histórico não são copiados e o original não muda. |
 
 ## 3.1 Dados da execução
 

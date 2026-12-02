@@ -168,6 +168,39 @@ export const workoutsPaths = {
       },
     },
   },
+  "/workouts/{id}/duplicate": {
+    post: {
+      tags: ["Treinos"],
+      summary: "Duplica um treino (reaproveita o modelo)",
+      description:
+        "Cria um treino novo e ativo com os mesmos itens. Personal pode informar `studentId` de outro aluno vinculado " +
+        "(padrão: o mesmo aluno). Aluno sem personal duplica para si. Funciona também a partir de treino arquivado. " +
+        "Sem `name`, usa \"<nome> (cópia)\".",
+      security: bearer,
+      parameters: [idParam],
+      requestBody: {
+        required: false,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                name: { type: "string", minLength: 2, maxLength: 100, example: "Treino A - Maria" },
+                studentId: { type: "string", format: "uuid", description: "Somente personal; aluno de destino" },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": detailOk("Treino duplicado"),
+        "400": errorResponse("Dados inválidos ou exercício indisponível", "INVALID_EXERCISE", "Há exercícios inexistentes ou indisponíveis para você."),
+        "401": unauthorizedResponse,
+        "403": hasPersonal,
+        "404": notFound,
+      },
+    },
+  },
   "/workouts/{id}/archive": {
     patch: {
       tags: ["Treinos"],

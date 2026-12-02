@@ -15,7 +15,9 @@ docs/specs/
 ├── 003-exercicios/
 ├── 004-treinos/
 ├── 005-execucao/
-└── 006-evolucao/
+├── 006-evolucao/
+├── 007-duplicar-treino/
+└── 008-testes-automatizados/
 ```
 
 ## Funcionalidades e responsáveis
@@ -29,6 +31,8 @@ docs/specs/
 | 004 | Treinos | CRUD de treino por dia da semana | Montagem e visualização |
 | 005 | Execução | Sessão e séries | Tela série a série |
 | 006 | Evolução | Métricas e agregações | Gráficos e painel do personal |
+| 007 | Duplicar treino | `POST /workouts/:id/duplicate` | Botão e modal de duplicar |
+| 008 | Testes automatizados | Vitest + Supertest, CI | Vitest, CI |
 
 ## Cronograma
 

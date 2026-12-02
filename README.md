@@ -11,14 +11,14 @@ Trabalho acadêmico, Ciência da Computação, UNIFACVEST. Disciplinas: Laborat�
 - Cadastro e login (e-mail e senha) como **personal** ou **aluno**
 - Vínculo por código de convite (uso único, expira em 7 dias)
 - Catálogo de exercícios (seed) e exercícios próprios, com vídeo do YouTube opcional
-- Treino por dia da semana
+- Treino por dia da semana, com opção de **duplicar** um treino (reaproveitar o modelo, inclusive para outro aluno)
 - Execução série a série com carga (kg, decimais) e repetições
 - Evolução: carga máxima, volume, recorde pessoal (PR), "da última vez" e frequência semanal
 - Painel do personal: lista de alunos com data do último treino e visão geral da evolução de cada um
 
 ## Status
 
-Backend completo (funcionalidades 000 a 006), documentado no Swagger e verificado contra a API. O frontend está em desenvolvimento por Gustavo.
+Backend e frontend completos (funcionalidades 000 a 008), com API documentada no Swagger e testes automatizados rodando no CI.
 
 | # | Funcionalidade | Status |
 |---|---|---|
@@ -29,7 +29,9 @@ Backend completo (funcionalidades 000 a 006), documentado no Swagger e verificad
 | 004 | Treinos | Concluída |
 | 005 | Execução do treino | Concluída |
 | 006 | Evolução | Concluída |
-| Frontend | Telas | Em desenvolvimento |
+| 007 | Duplicar treino (reaproveitar modelo) | Concluída |
+| 008 | Testes automatizados e CI | Concluída |
+| Frontend | Telas | Concluído |
 
 ## Stack
 
@@ -81,10 +83,24 @@ npm run dev          # http://localhost:8080
 |---|---|
 | `npm run dev` | API com recarga automática |
 | `npm run build` e `npm start` | Compila e roda a versão de produção |
-| `npm run typecheck` | Verifica os tipos |
+| `npm run typecheck` | Verifica os tipos (código e testes) |
+| `npm test` | Roda os testes (unitários e de integração) |
+| `npm run test:coverage` | Testes com relatório de cobertura |
 | `npm run prisma:migrate -- --name <nome>` | Cria e aplica uma migration e regenera o client |
 | `npm run prisma:seed` | Catálogo de 52 exercícios |
 | `npm run prisma:seed:demo` | Contas e histórico de demonstração |
+
+### Testes automatizados
+
+Backend: Vitest + Supertest contra um PostgreSQL real, em um banco separado (`repz_test`). O banco é criado e migrado automaticamente a cada execução, e a suíte recusa rodar em banco cujo nome não termine em `_test`.
+
+```bash
+docker compose up -d        # Postgres no ar
+cd backend && npm test      # 98 testes (unitários e de integração)
+cd ../frontend && npm test  # 29 testes (formatação e cliente HTTP)
+```
+
+Para apontar para outro servidor: `TEST_DATABASE_URL=postgresql://usuario:senha@host:5432/repz_test npm test`. A cobertura do backend (`npm run test:coverage`) é de cerca de 84% das linhas. A cada push e pull request, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tipos e testes nos dois projetos e o build do frontend. Detalhes em [`docs/specs/008-testes-automatizados/`](docs/specs/008-testes-automatizados/spec.md).
 
 ### Solução de problemas
 
@@ -118,7 +134,8 @@ Roteiros rápidos de demonstração:
 
 ```
 repz-academy/
-├── backend/             API (Express + Prisma)
+├── .github/workflows/   CI (tipos, testes e build)
+├── backend/             API (Express + Prisma) e testes (`tests/`)
 ├── frontend/            Interface (Next.js)
 ├── docs/
 │   ├── specs/           Spec-Driven Development (constituição e funcionalidades)
@@ -149,7 +166,7 @@ Cada funcionalidade segue Spec-Driven Development: especificação, plano, taref
 
 ## Convenção de commits
 
-Semantic Commits: `feat`, `fix`, `docs`, `chore`, `refactor`. Exemplo: `feat: cria rota de convite de aluno`.
+Semantic Commits: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`. Exemplo: `feat: cria rota de convite de aluno`.
 
 ## Equipe
 
