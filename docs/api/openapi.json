@@ -1785,6 +1785,131 @@
         }
       }
     },
+    "/workouts/{id}/duplicate": {
+      "post": {
+        "tags": [
+          "Treinos"
+        ],
+        "summary": "Duplica um treino (reaproveita o modelo)",
+        "description": "Cria um treino novo e ativo com os mesmos itens. Personal pode informar `studentId` de outro aluno vinculado (padrão: o mesmo aluno). Aluno sem personal duplica para si. Funciona também a partir de treino arquivado. Sem `name`, usa \"<nome> (cópia)\".",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do treino",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100,
+                    "example": "Treino A - Maria"
+                  },
+                  "studentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Somente personal; aluno de destino"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Treino duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos ou exercício indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INVALID_EXERCISE",
+                    "message": "Há exercícios inexistentes ou indisponíveis para você."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "Token não informado ou inválido. Faça login novamente."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Aluno com personal não altera treinos (RN-07)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "STUDENT_HAS_PERSONAL",
+                    "message": "Você tem um personal vinculado e não pode criar nem alterar treinos. Peça ao seu personal."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Treino inexistente ou fora do seu alcance (não revela se existe)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "WORKOUT_NOT_FOUND",
+                    "message": "Treino não encontrado."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workouts/{id}/archive": {
       "patch": {
         "tags": [
