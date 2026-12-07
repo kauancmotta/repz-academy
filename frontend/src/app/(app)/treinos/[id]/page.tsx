@@ -7,13 +7,17 @@ import { useFetch } from "@/lib/useFetch";
 import { MUSCLE_LABEL, WEEKDAY_LABEL } from "@/lib/format";
 import type { WorkoutDetail } from "@/lib/types";
 import { WorkoutEditor } from "@/components/WorkoutEditor";
+import { DuplicateWorkoutModal } from "@/components/DuplicateWorkoutModal";
+import { useAuth } from "@/lib/auth";
 import { Badge, Button, Card, ErrorBanner, PageHeader, Spinner } from "@/components/ui";
 
 export default function TreinoDetalhePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const { data, error, loading, reload } = useFetch(() => api.get<WorkoutDetail>(`/workouts/${id}`), [id]);
+  const { user } = useAuth();
   const [editing, setEditing] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -51,8 +55,12 @@ export default function TreinoDetalhePage({ params }: { params: Promise<{ id: st
     );
   }
 
+  // Aluno com personal não cria treinos (RN-07); quem pode criar, pode duplicar (RN-19), até de arquivados.
+  const canDuplicate = user?.role === "PERSONAL" || (user?.role === "STUDENT" && !user.personal);
+
   return (
     <>
+      {duplicating && <DuplicateWorkoutModal workout={data} onClose={() => setDuplicating(false)} />}
       <PageHeader
         eyebrow={data.archived ? "Treino arquivado" : data.readOnly ? "Somente leitura" : "Treino"}
         title={data.name}
@@ -81,6 +89,11 @@ export default function TreinoDetalhePage({ params }: { params: Promise<{ id: st
         {!data.readOnly && (
           <Button variant="dark" full onClick={() => setEditing(true)}>
             Editar treino
+          </Button>
+        )}
+        {canDuplicate && (
+          <Button variant="outline" full onClick={() => setDuplicating(true)}>
+            Duplicar treino
           </Button>
         )}
         {data.archived ? (
