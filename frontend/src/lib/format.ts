@@ -117,3 +117,10 @@ export function formatPct(value: number | null): string | null {
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
 }
+
+const COPY_SUFFIX = " (cópia)";
+
+/** Sugere "<nome> (cópia)" respeitando o limite de 100 caracteres do backend (007). */
+export function suggestCopyName(name: string): string {
+  return `${name.slice(0, 100 - COPY_SUFFIX.length)}${COPY_SUFFIX}`;
+}
