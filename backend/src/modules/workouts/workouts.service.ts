@@ -12,7 +12,7 @@ import {
   visibleToPersonal,
   visibleToStudent,
 } from "./workouts.access.js";
-import type { CreateWorkoutInput, UpdateWorkoutInput, WorkoutItemInput } from "./workouts.schemas.js";
+import type { CreateWorkoutInput, DuplicateWorkoutInput, UpdateWorkoutInput, WorkoutItemInput } from "./workouts.schemas.js";
 import { weekdays } from "./workouts.schemas.js";
 
 interface Actor {
@@ -183,6 +183,47 @@ export async function createWorkout(actor: Actor, input: CreateWorkoutInput) {
   });
 
   return toDetail(workout, { archived: false, readOnly: false });
+}
+
+const MAX_NAME_LENGTH = 100;
+
+/**
+ * Duplica um treino visível ao usuário (007, RN-19): cria um treino novo e ativo com os mesmos itens.
+ * Personal pode escolher outro aluno vinculado (padrão: o mesmo aluno); aluno sem personal duplica para si.
+ * Sessões e histórico do original não são copiados.
+ */
+export async function duplicateWorkout(actor: Actor, id: string, input: DuplicateWorkoutInput) {
+  const source = await findVisibleWorkout(actor, id);
+
+  let studentId: string;
+  if (actor.role === "PERSONAL") {
+    studentId = input.studentId ?? source.studentId;
+    await assertStudentOfPersonal(actor.id, studentId);
+  } else {
+    assertStudentCanManage(await loadStudentContext(actor.id));
+    studentId = actor.id;
+  }
+
+  const items: WorkoutItemInput[] = sortItems(source.items).map((item) => ({
+    exerciseId: item.exerciseId,
+    weekday: item.weekday as Weekday,
+    order: item.order,
+    sets: item.sets,
+    targetReps: item.targetReps,
+    restSeconds: item.restSeconds ?? undefined,
+    notes: item.notes ?? undefined,
+  }));
+  await assertExercisesAvailable(actor.id, items);
+
+  const suffix = " (cópia)";
+  const name = input.name ?? `${source.name.slice(0, MAX_NAME_LENGTH - suffix.length)}${suffix}`;
+
+  const created = await prisma.workout.create({
+    data: { name, studentId, authorId: actor.id, items: { create: items.map(toItemData) } },
+    include: withItems,
+  });
+
+  return toDetail(created, { archived: false, readOnly: false });
 }
 
 export async function listWorkouts(actor: Actor, query: { studentId?: string; archived: boolean }) {

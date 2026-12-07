@@ -66,10 +66,20 @@ Uma funcionalidade está pronta quando:
 - [ ] Os critérios de aceitação do `spec.md` foram atendidos.
 - [ ] Os endpoints estão documentados no Swagger.
 - [ ] A regra de negócio foi testada manualmente (Thunder Client ou interface) com os cenários da spec.
+- [ ] A partir da 007: os cenários da spec têm teste automatizado e `npm test` (backend e frontend) passa, localmente e no CI.
 - [ ] O `DOCUMENTACAO_IA.md` foi atualizado.
 - [ ] O card do Kanban foi movido para "Concluído".
 - [ ] O sistema sobe localmente (Docker + backend + frontend) sem erros.
 
 ## 7. Fora de escopo
 
-Marketing, vínculo com academias/organizações, login social, recuperação de senha, testes automatizados, 1RM estimado (extra, só se sobrar tempo) e qualquer idioma além do português do Brasil.
+Marketing, vínculo com academias/organizações, login social, recuperação de senha, 1RM estimado (extra, só se sobrar tempo) e qualquer idioma além do português do Brasil.
+
+### Emenda (funcionalidade 008): testes automatizados
+
+Na primeira entrega, testes automatizados estavam fora de escopo e a validação era manual. Para a segunda nota, eles entram no escopo: a conferência manual não protege contra regressões, e as regras de negócio (RN-01 a RN-19) são o ponto mais sensível do sistema. Decisões:
+
+- Backend: Vitest + Supertest contra um PostgreSQL real de testes (`repz_test`), no mesmo schema das migrations. Sem mocks de banco, para testar também as consultas, as chaves estrangeiras e os índices.
+- Frontend: Vitest para as funções puras e o cliente HTTP (`lib/format.ts`, `lib/api.ts`). Testes de tela ficam fora de escopo.
+- CI no GitHub Actions: tipos, testes e build a cada push e pull request.
+- Continuam fora de escopo: testes de ponta a ponta no navegador e metas de cobertura mínima.

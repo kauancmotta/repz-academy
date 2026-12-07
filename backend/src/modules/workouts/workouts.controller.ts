@@ -40,3 +40,8 @@ export const deleteWorkout: RequestHandler = async (req, res) => {
   await workoutsService.deleteWorkout(req.user!, id);
   res.status(204).send();
 };
+
+export const duplicateWorkout: RequestHandler = async (req, res) => {
+  const { id } = workoutIdParamSchema.parse(req.params);
+  res.status(201).json(await workoutsService.duplicateWorkout(req.user!, id, req.body));
+};
